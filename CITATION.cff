@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this code or its results, please cite it as below."
+title: "Strong cosmic censorship for gravito-electromagnetic perturbations of Kerr-Newman-de Sitter: code, data and note"
+type: software
+authors:
+  - given-names: Sam
+    family-names: Shannon
+date-released: 2026-12-26
+license: MIT

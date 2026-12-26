@@ -1,0 +1,7 @@
+numpy>=1.24
+pillow>=10.0
+scipy>=1.10
+# symbolic operator construction and extended-precision coefficients for the
+# 2D quasinormal-mode solvers and the jet oracle (kn_qnm2d, knds_qnm2d, np_oracle)
+sympy>=1.12
+mpmath>=1.3

@@ -1,0 +1,30 @@
+# Fresh-machine test. Started by hand: gh workflow run checks.yml
+name: checks
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - run: python checks.py 2
+  scripts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - run: python scripts/knds_printed_equations.py
+      - run: python scripts/knds_ds_threshold_compare.py out/knds_threshold/merged.jsonl
+      - run: python scripts/knds_eikonal.py
+      - run: python scripts/knds_mode_count.py 0.2 0.995 0.002464 0 0.5,0.545
