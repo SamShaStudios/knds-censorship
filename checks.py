@@ -1,6 +1,6 @@
 """Checks of the solvers and of the numbers the note quotes.
 
-    python checks.py [WORKERS]        # default 4; a few minutes, about 1.5 GB a worker
+    python checks.py [WORKERS]        # default 4; 9 minutes with 2 on a GitHub machine, about 1.5 GB each
 
 Every expected value is either from a source that shares no code with what is tested, or a value
 printed in NOTE.md. The full tables take hours: NOTE.md section 6 gives those commands.

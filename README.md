@@ -26,7 +26,7 @@ Python 3.10 or later.
 
 ```
 pip install -r requirements.txt
-python checks.py          # 15 checks, a few minutes on 4 cores
+python checks.py          # 15 checks; 9 minutes with 2 workers on a GitHub machine
 ```
 
 NOTE.md section 6 lists the command behind every table. Run them from this directory. Full scans take

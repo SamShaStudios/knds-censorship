@@ -286,8 +286,9 @@ threshold is `3κ₋²/4` — **four times higher** at equal `κ₋`. The gravit
 the scalar's, then ends the same way, with the violating charges crowding toward extremality as `Λ`
 shrinks.
 
-**With spin** (24–25 December 2026). On 122 points at four spins and three charges the dipole's
-damping is `2H` to within `3.4e-4`; 120 converged (`scripts/knds_ds_threshold.py`). `2H` is a
+**With spin** (24–25 December 2026). Of 122 points at four spins and three charges, 120 converged,
+and at those the dipole's damping is `2H` to within `3.4e-4` (`scripts/knds_ds_threshold.py`). The
+other two, both at spin 0.45 with `m = 1`, are not used. `2H` is a
 measured value here, not an identity: in this time coordinate the pure de Sitter mode is damped at
 `2H/(1 + Λa²/3)`, up to `5.4e-4` lower on this grid, and the hole's mass shifts it back by a
 similar amount. `κ₋` is taken in the same time coordinate, so `β` is unaffected. The measured
@@ -411,7 +412,7 @@ python scripts/knds_ds_threshold_compare.py out/knds_threshold/merged.jsonl     
 python scripts/knds_mode_count.py 0.2 0.995 0.002464 0 0.5,0.545   # 0 modes, then 1
 python scripts/knds_mode_count.py 0.2 0.995 0.002464 6 0.5 1 3.0 18             # the wide counts
 python scripts/knds_boundary_end.py 0.995            # where the crossing stops being the boundary
-python checks.py                                     # 15 checks, a few minutes
+python checks.py                                     # 15 checks, ~10 min
 ```
 
 **Raw data.** `out/knds_threshold/` holds the threshold map (`merged.jsonl`), every count of the
