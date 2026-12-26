@@ -66,6 +66,12 @@ that is too recent to be indexed. "Not found" is not "first".
 Besides [10], the coupled equations have been separated by Hintz [13] for Kerr–Newman, extended to
 de Sitter by Yoshida [14] and Zhao [15] (October 2026). Neither [14] nor [15] reports a KNdS spectrum.
 
+Furugori, Kubo, Motohashi and Yoshida [16] (September 2026) derive the de Sitter frequencies on KNdS at
+small `Λ` analytically, for uncoupled fields. Without field charge their leading order (eq. 4.43) is
+damping `(ℓ+1+n)H` whatever the spin, so for an uncoupled electromagnetic field at `ℓ = 1`, `n = 0` it is
+already `2H`. They set the coupled perturbations aside as a separate problem (§3.2) and do not discuss
+censorship.
+
 Davey, Dias and Sola Gil [1], who mapped the scalar case across the KNdS parameter space, write of
 the gravito-electromagnetic sector that "only an exact computation could address" how far the
 violation extends. They say it "seems natural to expect" the eikonal approximation to be good there
@@ -499,3 +505,5 @@ the two agree to `1e-30` on arbitrary fields at a generic point.
     Sitter black holes*, arXiv:2610.20500.
 15. J.-K. Zhao, *Exact algebraic separation of the gravitoelectromagnetic perturbations of
     Kerr–Newman–(anti-)de Sitter black holes*, arXiv:2610.22274.
+16. H. Furugori, N. Kubo, H. Motohashi, D. Yoshida, *Quasinormal modes of Kerr-Newman-de Sitter black
+    holes from Heun connection formulae*, arXiv:2609.17471.
