@@ -20,7 +20,8 @@ Reports, per (Lambda, charge), the least-damped confirmed mode over all l, the
 family that sets it, and the largest k with beta > k. Tolerance matters:
 purely imaginary modes converge more slowly than oscillatory ones here, and at
 1e-7 the genuine l = 2 EM mode at Lambda = 0.1 is rejected while the next mode
-up is reported as the gap (beta 2.2053 instead of 2.0749).
+up is reported as the gap (beta 2.2053 instead of 2.0749). Their real part is zero up to
+rounding of EITHER sign, so the filter must not be `z.real >= 0`: that dropped the same mode.
 """
 import os
 import sys
@@ -66,7 +67,7 @@ for L, fr in [(_L, _f) for _L in LAMS for _f in QFRACS]:
             if any(s.size == 0 for s in sp):
                 continue                      # a grid returned nothing to compare against
             base, rest = sp[0], sp[1:]
-            ok = [z for z in base if -0.5 < z.imag < -1e-9 and z.real >= 0
+            ok = [z for z in base if -0.5 < z.imag < -1e-9 and z.real > -1e-9
                   and all(np.min(np.abs(s - z)) < TOL * max(1, abs(z)) for s in rest)]
             for z in ok:
                 if best is None or z.imag > best[0].imag:

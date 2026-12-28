@@ -39,7 +39,7 @@ docstrings name modules that are not here; nothing here imports them.
 | `bhsim/physics/knds_separated.py` | second method: the separated equations, modes counted by winding number |
 | `bhsim/physics/np_oracle.py` | tests the equations against exact local solutions of the field equations |
 | `scripts/` | one script per table or check |
-| `out/` | saved solver output; NOTE.md section 6 says which tables have none |
+| `out/` | saved solver output for the tables; NOTE.md section 6 says what each file holds |
 
 ## How it was made, and corrections
 

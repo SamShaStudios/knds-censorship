@@ -1,8 +1,8 @@
 # Strong cosmic censorship for gravito-electromagnetic perturbations of Kerr–Newman–de Sitter
 
 *Sam Shannon. Computations 11–12 September and
-24–25 December 2026; revised 26 December after two adversarial reviews. The scripts are named at
-each step; §6 says which tables have stored raw data. Appendix A gives the full equations.*
+24–25 December 2026; revised 26 December after two adversarial reviews and 28 December after a full rerun (§6). The scripts are named at
+each step; §6 lists the stored raw data. Appendix A gives the full equations.*
 
 **Conventions.** `G = c = M = 1`; fields go as `e^{−iωt + imφ}`, so a decaying mode has `Im ω < 0`
 and damping `α = −Im ω`. `t` is the time coordinate of Carter's form of the metric, in which a
@@ -21,8 +21,8 @@ solutions of the field equations. Four results, all numerical:
 1. **Rotation ends the Reissner–Nordström–de Sitter (RNdS) censorship violation sooner than it
    does for a scalar field.** At `Λ = 0.02`, `Q/Q_ext = 0.995`, the ratio `β = α/κ₋` crosses `½`
    at `a ≈ 0.232`, against `0.330` for a massless scalar on the same backgrounds.
-2. **The gap is set by the lowest co-rotating multipole, not by the eikonal family.** Damping
-   *rises* with `m` at fixed spin, so the violating region is smaller than the eikonal estimate
+2. **The gap is set by the lowest co-rotating multipole, not by the eikonal family.** Up to spin
+   `0.45` the damping *rises* with `m` from `m = 2`, so the violating region is smaller than the eikonal estimate
    (which gives the scalar's `0.330`). Sarkar et al. [10] already show the same ordering at
    `r₊/r_c = ½`; what is added here is a smaller hole (`r₊/r_c ≈ 0.1`) and the
    dependence on `m`.
@@ -216,11 +216,12 @@ the complete spectrum at each, dipole included (`scripts/knds_gravito_em_scan.py
 
 | spin a | 0 | 0.1 | 0.2 | 0.22 | 0.24 | 0.3 | 0.45 | 0.6 | 0.75 | 0.9 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| β, gravito-EM | **0.673** | **0.622** | **0.540** | **0.517** | 0.490 | 0.408 | 0.344 | 0.373 | 0.406 | 0.443 |
+| β, gravito-EM | **0.673** | **0.622** | **0.540** | **0.516** | 0.490 | 0.408 | 0.343 | 0.373 | 0.406 | 0.443 |
 | β, scalar, `ℓ ≤ 8` | **0.690** | **0.664** | **0.616** | — | — | **0.553** | 0.438 | 0.395 | 0.412 | 0.446 |
 
 Bold is `β > ½`. The edge is `a ≈ 0.232`, confirmed on three grids and by a separate recomputation
-(`0.2325`). At `a = 0` the coupled solver reproduces the spherical value `0.6729`.
+(`0.2325`). At `a = 0` the coupled solver reproduces the spherical value `0.6729`. At spin `0.2` and below,
+the highest `m` (`5, 6` at `0` and `0.1`; `6` at `0.2`) did not converge on both grids and are not included.
 
 In the scalar row, many modes with `|m|` well below `ℓ` (`m = 0` above all) did not converge and are not
 included; its minimum is at `m = −ℓ` for every `a > 0`. The row stops at `ℓ = 8` and by itself would put the scalar edge near `0.37`. The scalar edge
@@ -247,10 +248,11 @@ needs. As the hole spins the gap becomes the **co-rotating near-horizon mode**: 
 `Re ω → mΩ_H`. Since `β = (α/κ₊)(κ₊/κ₋)` and `κ₊/κ₋ < 1`, censorship follows — the same factoring
 that settles the uncharged rotating case.
 
-The damping *rises* with `m`: at `a = 0.3`, `α = 0.0411, 0.0473, 0.0497, 0.0509, 0.0515` for
+Up to `a = 0.45` the damping *rises* with `m` from `m = 2`: at `a = 0.3`, `α = 0.0411, 0.0473, 0.0497, 0.0509, 0.0515` for
 `m = 2…6`, towards the short-wavelength limit `0.0531`. **The gap is the lowest co-rotating
-multipole**, so the violating region is smaller than the eikonal surface would place it: that surface
-gives the edge as `0.330`, against `0.232` computed. [1] expected it to mark the boundary for this
+multipole** there, so the violating region is smaller than the eikonal surface would place it. From
+`a = 0.6`, far inside the censored region, `m = 2, 3, 4` are nearly degenerate and `m = 3` is lowest, by up
+to 0.14%; the last row of the table is for the mode that sets the gap. The eikonal surface gives the edge as `0.330`, against `0.232` computed. [1] expected it to mark the boundary for this
 sector if the approximation held; it does not. [10] shows the same at `r₊/r_c = ½`, `ℛ = 0.998`,
 where their near-extremal `ℓ = m = 2` mode crosses `β = ½` well before the eikonal curve.
 
@@ -261,10 +263,11 @@ Edge spin `a*` at which `β` crosses `½`, `Λ = 0.02`:
 | Q/Q_ext | 0.990 | 0.9925 | 0.995 | 0.9975 | 0.999 |
 |---|---|---|---|---|---|
 | β at a = 0 | 0.435 | 0.524 | 0.673 | 1.009 | 1.675 |
-| edge spin a* | none | 0.064 | 0.232 | 0.320 | 0.348 |
+| edge spin a* | none | 0.066 | 0.232 | 0.307 | 0.346 |
 
 A lens in the charged corner: charge above `≈ 0.9918` of extremal, spin below `a*`, which
-has reached `0.348` at the highest charge sampled. **At this `Λ`, every sampled configuration that
+has reached `0.346` at the highest charge sampled. Each edge is interpolated between computed spins at
+most `0.02` apart that bracket it. **At this `Λ`, every sampled configuration that
 violates the criterion is both nearly extremally charged and slowly rotating.**
 
 ### 4.4 `Λ`-dependence
@@ -278,8 +281,8 @@ Halving `Λ` to `0.01` moves the `0.995` edge from `0.232` to `0.237` — about 
 
 **At fixed `Q/Q_ext` it does not survive `Λ → 0`.** A radial grid cut into sub-domains (§3)
 resolves small `Λ`, and below about `0.005` the gap is taken over by the **de Sitter electromagnetic
-dipole**. Its damping is `2H = 2√(Λ/3)` to the accuracy measured (`α/2H = 1.00001–1.00003` at
-`a = 0`, on every grid and split) and vanishes with `Λ`. Censorship returns once `2H < κ₋/2`:
+dipole**. Its damping is `2H = 2√(Λ/3)` to the accuracy measured (`α/2H = 1.00002–1.00008` at
+`a = 0`, for the four `Λ` below) and vanishes with `Λ`. Censorship returns once `2H < κ₋/2`:
 
     Λ_c = 3κ₋² / 16  ≈ 0.0028   (Q/Q_ext = 0.995)
 
@@ -355,11 +358,11 @@ modes already have `β = 0.44 – 0.47` there, and the spinning cases were not c
 ### 4.5 The differentiability classes, and the order rotation closes them
 
 At `Λ = 0.10`, `a = 0` (`scripts/rnds_ck_scan.py`). The dipole's damping is nearly constant
-(`0.0563 → 0.0552`) while `κ₋` collapses, so `β` climbs with charge:
+(`0.0577 → 0.0553`) while `κ₋` collapses, so `β` climbs with charge:
 
 | Q/Q_ext | 0.990 | 0.995 | 0.997 | 0.998 | 0.999 | 0.9995 | 0.9999 |
 |---|---|---|---|---|---|---|---|
-| β | 0.380 | 0.586 | 0.793 | 1.000 | 1.472 | 2.075 | 2.159 |
+| β | 0.380 | 0.586 | 0.792 | 1.000 | 1.472 | 2.075 | 2.159 |
 | gap family | dipole | dipole | dipole | dipole | dipole | ℓ=2 EM | ℓ=2 EM |
 
 Interpolating, a weak-solution extension (`β > ½`) begins past `≈ 0.994`, `C¹` past `0.998` and `C²`
@@ -372,7 +375,7 @@ past `≈ 0.9994`. Rotation closes each, and closes the strongest first:
 
 At `0.9995`, `β` falls below `2` at `a ≈ 0.098` and below `1` at `0.273` (samples: `1.037` at `0.27`,
 `0.994` at `0.274`), and below `½` at `0.347` (`0.517` at `0.34`, `0.491` at `0.35`). At `0.999` it falls
-below `1` at `0.22`. The gap past `a = 0.2` is the co-rotating `m = 2` mode; the short-wavelength limit
+below `1` at `0.224`. The gap past `a = 0.2` is the co-rotating `m = 2` mode; the short-wavelength limit
 stays above `1.1` up to `a = 0.34`. Each region sits inside the last, so a spin need only push `β`
 under the nearest threshold: the stronger the failure, the less rotation it takes to remove it.
 
@@ -412,7 +415,9 @@ python scripts/knds_gravito_em_scan.py 0.02 0.995 0,0.1,0.2,0.3,0.45,0.6,0.75,0.
 python scripts/knds_gravito_em_scan.py 0.02 0.995 0.22,0.24 56:12,72:16,88:14   # the edge
 python scripts/knds_scalar_scan.py 0.02 0.995 0,0.1,0.2,0.3,0.45,0.6,0.75,0.9   # 4.1, scalar row
 python scripts/knds_eikonal.py                       # every short-wavelength value
-python scripts/rnds_ck_scan.py                       # 4.5, a = 0; env LAMS, QFRACS, TOL
+python scripts/knds_gravito_em_scan.py 0.02 0.9975 0,0.3,0.305,0.31,0.33        # 4.3, one charge
+python scripts/knds_split_tables.py                  # 4.4, both Λ tables
+LAMS=0.10 QFRACS=0.99,0.995,0.997,0.998,0.999,0.9995,0.9999 python scripts/rnds_ck_scan.py    # 4.5, a = 0
 python scripts/knds_gravito_em_scan.py 0.10 0.9995 0,0.05,0.1,0.15,0.2,0.25,0.28,0.3,0.32,0.34   # 4.5
 python scripts/knds_ds_threshold_compare.py out/knds_threshold/merged.jsonl     # 4.4, crossings
 python scripts/knds_mode_count.py 0.2 0.995 0.002464 0 0.5,0.545   # 0 modes, then 1
@@ -423,12 +428,19 @@ python checks.py                                     # 15 checks, ~10 min
 
 **Raw data.** `out/knds_threshold/` holds the threshold map (`merged.jsonl`), every count of the
 §4.4 table and its controls (`mode_count_final.jsonl`) and the wide counts (`mode_count_wide.jsonl`).
-`out/knds_tables/` holds solver logs for §4.5 at `Q/Q_ext = 0.9995`, all ten spins of the table
-and `0.27, 0.274, 0.35`; for the gravito-EM row of §4.1, `m = 1, 2` only (which contain every
-quoted minimum); and for its scalar row, every `m` tried on a coarse grid with `m = −ℓ`, which sets the
-minimum at each `a > 0`, repeated on finer ones.
-The other `m` of §4.1, the tables in §4.2 – 4.3, the two `Λ` tables of §4.4 (`0.01`, and `a = 0`) and
-the rest of §4.5 were computed without the output being kept; the commands above regenerate them.
+`out/knds_tables/` holds the solver output for the other tables: every spin and `m` of the gravito-EM
+rows of §4.1 – 4.3 and the spinning rows of §4.5 (`scans.log`; the seven points that pin the edges of
+§4.3 are `m = 2` only), both `Λ` tables of §4.4 (`split.jsonl`), §4.5 at `a = 0` (`ck_a0.log`), and the
+scalar row of §4.1 (`scalar.log`), every `m` tried on a coarse grid with `m = −ℓ`, which sets the minimum
+at each `a > 0`, repeated on finer ones. `scans.log` also has the `Λ = 0.01` scans on one radial domain,
+where the gap often does not converge; `split.jsonl` replaces them.
+
+**Corrections, 28 December 2026.** Rerunning every table changed these. Edge spins in §4.3: `0.064 → 0.066`,
+`0.320 → 0.307`, `0.348 → 0.346`. Third digits: §4.1 at `a = 0.22`, `0.517 → 0.516`, and at `0.45`, `0.344 → 0.343`;
+§4.5 at `0.997`, `0.793 → 0.792`. §4.2 said the lowest co-rotating multipole sets the gap at every
+spin; from `a = 0.6` it is `m = 3`, by up to 0.14%. In §4.5 the quoted range of the dipole's damping was wrong. A
+sign test in `rnds_ck_scan.py` could drop the purely damped mode that sets `β` at `0.9995` and `0.9999`;
+the table had the right values. The edge at `0.995`, the order in §4.5 and the threshold in §4.4 did not change.
 
 `checks.py` pins some of the results quoted here: the censorship ratio at `a = 0.3`
 (`β = 0.4079`), the pole artefact's signature, the dipole identity, and the
