@@ -18,6 +18,7 @@ from bhsim.physics import knds_separated as sep
 from bhsim.physics.kds_qnm import KdSScalarQNM
 from bhsim.physics.kerr_de_sitter import KerrDeSitter
 from bhsim.physics.knds_qnm2d import KNdS2DQNM, rnds_axial
+from bhsim.physics.knds_timedomain import KNdSEvolution, last_ripples
 from bhsim.physics.np_oracle import knds_identity_test
 from bhsim.physics.teukolsky import kerr_qnm_track
 from scripts.knds_eikonal import beta as beta_eikonal, orbit
@@ -164,8 +165,23 @@ def sectors():
     return sep.sector_drift(0.34, 0.9995 * q_ext(0.34, 0.10), 0.10, 6, 3.0, js=(0, 17), n=7)[0], 0, 1e-4
 
 
+def evolution_mode():
+    """third method: the generator of the time steps has the same tabulated frequency"""
+    p = 0.489254736 - 0.090072251j
+    return abs(nearest(1j * np.linalg.eigvals(KNdSEvolution(0.2, 0.4, 3 / 225, 2, 40, 10).matrix()), p) - p), 0, 5e-9
+
+
+def evolution_dipole():
+    """4.4: random data evolved in time just above the crossing, spin 0.2, m = 0: beta of the last ripple is the dipole's"""
+    L = 0.002464
+    E = KNdSEvolution(0.2, 0.995 * q_ext(0.2, L), L, 0, 40, 6)
+    s = E.evolve(E.bump(), 400.0, 1.0)[1]
+    return -last_ripples(s[-80:], 1.0)[0][0].imag / E.kappa_m, 2 * (L / 3) ** 0.5 / E.kappa_m, 2e-5
+
+
 CHECKS = [no_lambda, field_equations, rotation_edge, sectors, count_zero, count_one, scalar_row, c2_edge, split_grid, no_spin,
-          pole_artefact, dipole, published_mode, de_sitter_mode, short_waves, separation]
+          pole_artefact, dipole, published_mode, de_sitter_mode, short_waves, separation,
+          evolution_mode, evolution_dipole]
 
 
 def run(f):

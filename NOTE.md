@@ -1,7 +1,8 @@
 # Strong cosmic censorship for gravito-electromagnetic perturbations of Kerr–Newman–de Sitter
 
 *Sam Shannon. Computations 11–12 September and
-24–25 December 2026; revised 26 December after two adversarial reviews and 28 – 29 December after a full rerun and a recount of modes (§6). The scripts are named at
+24–25 December 2026; revised 26 December after two adversarial reviews and 28 – 29 December after a full rerun, a recount of
+modes and a third method (§6). The scripts are named at
 each step; §6 lists the stored raw data. Appendix A gives the full equations.*
 
 **Conventions.** `G = c = M = 1`; fields go as `e^{−iωt + imφ}`, so a decaying mode has `Im ω < 0`
@@ -31,14 +32,14 @@ solutions of the field equations. Four results, all numerical:
    `β` falls below `2` at `a ≈ 0.098`, below `1` at `0.273` and below `½` at `0.347`.
 4. **At fixed `Q/Q_ext` the violation does not survive `Λ → 0`, and at low spin the point where it
    ends is fixed by one formula.** Below `κ₋ = 4H` (`Λ_c = 3κ₋²/16`) the de Sitter electromagnetic
-   dipole, damped at `2H`, restores censorship at every spin computed. Just above it, two independent
-   methods find no slower mode up to spin `0.240` at `Q/Q_ext = 0.995` and `0.349` at `0.999`, so there
-   the crossing is the boundary. At higher spin the co-rotating `m = 2` mode restores censorship
+   dipole, damped at `2H`, restores censorship at every spin computed. Just above it, mode counts and
+   disturbances evolved in time find no slower mode up to spin `0.240` at `Q/Q_ext = 0.995` and `0.349` at
+   `0.999`, so there the crossing is the boundary. At higher spin the co-rotating `m = 2` mode restores censorship
    first (§4.4).
 
 **Priority and prior art.** Sarkar, Gera, Chowdhury, Singha, Mundakkal Dasan and Chakraborty [10]
 posted the first public computation of these coupled modes on 6 November 2026, by a different
-(separated) formulation; this note was not public before that. Four of their tabulated frequencies
+(separated) formulation; this note was not public before that. The frequencies they tabulate
 agree with the solvers here (§2). They find censorship violated at small rotation and restored at
 large, and the near-extremal `ℓ = m = 2` mode crossing `β = ½` before the eikonal curve does, so the
 broad forms of results 1 and 2 are theirs. Result 4 is **not new at `a = 0`**: Dias, Reall and
@@ -154,15 +155,31 @@ exactly at the modes. **The winding number of `W` round a region counts the mode
 | 2D solver, `2H` mode, `a = 0.2`, `Λ = 0.0028`, `m = 1` | `0.000187 − 0.061102i` in both |
 | 2D solver, co-rotating `m = 2` mode, same hole | `2.4e-6` |
 | 2D solver, the `β = 0.547` gap at `Λ = 0.01` | `0.5468` |
+| all 381 frequencies of [10], Tables IV and V, that carry no dagger | 369 within `1e-6`, all within `1e-5` |
+
+[10] print six decimals and put a dagger on 33 more, where their two grids differ by over `1e-5`; of those, 26 agree within `1e-5` and the
+worst is off by `1.5e-3` (`scripts/knds_published.py`, `out/knds_published/`). Those holes have `r₊/r_c = ½`.
 
 This is numerical evidence, not proof: the winding is evaluated in double precision, over a finite
 range of frequency, `m` and angular branch.
+
+**A third method: let the disturbance evolve** (29 December 2026, `bhsim/physics/knds_timedomain.py`). The first
+two methods assume a frequency and impose what a mode does at each horizon. Here random smooth data are stepped
+forward in time on slices that cross both horizons, so there is no boundary condition to choose, and the decay is
+read off what is left. It starts from the unseparated first-order equations of [10], coded separately, so it shares
+those equations with the second method but not the separation, the solver or the search for zeros.
+
+| check of the third method | result |
+|---|---|
+| a frequency tabulated in [10], `Λ = 3/15²`, from the generator of the time steps | `4e-10` |
+| 21 frequencies tabulated in [4], Table 1, spherical hole (each family on the grid that resolves it) | all within `1e-4` |
+| the `2H` dipole 1% above the crossing, `a = 0.2`, `Q/Q_ext = 0.995` | `β = 0.50252`, against `0.50251` for `2H` |
 
 ---
 
 ## 3. Numerical hygiene
 
-Seven traps; `checks.py` keeps watch on the first, second and fourth.
+Nine traps; `checks.py` keeps watch on the first, second and fourth.
 
 **The `α₋` pole.** `1/α₋ = 3(r̄²M − r̄Q²) − Q²r̄*` vanishes at `r = 4Q²/3` — a whole sphere at
 `a = 0`, harmless, but an isolated point **on the equator** once the hole spins, inside the
@@ -215,6 +232,17 @@ drift there is 11, and with the series summed at half that radius and a tighter 
 `Q/Q_ext = 0.999` the old wide counts of §4.4 were in the bad range too, although their zeros turned out
 right; all have been redone. At 67 settings that cover or sit beside the counts not redone, the drift is
 at most `5e-3`, where a count needs well under 1. The drift is sampled, on four branches.
+
+**A fit returns waves that are not there.** Near an edge two dozen modes decay almost alike. Fitting that many
+exponentials to the late signal of the third method also gave slow ones, down to `β = 0.40` where the gap is
+`0.527`. In the three cases taken apart they held under `0.1%` of the signal and changed from one time window to the next. A real slower mode
+cannot stay small: it outlives the rest. So every run was repeated to twice the time, where none appeared, and
+what holds under 1% of the signal at the end is not reported.
+
+**The simulation has artefacts of its own.** Fields of spin weight 1 need one angular node more than those of
+weight 2 when `|m| < 2`; on a common grid, false slow and growing modes appear. One more slow artefact sits at the
+angular cutoff. Both move with the grid while the modes stay put. The first is removed by the extra node, the
+second by damping the two highest angular degrees, which moves the modes by about `1e-6`.
 
 ---
 
@@ -282,7 +310,9 @@ most `0.02` apart that bracket it. The second method (§2) puts the four edges a
 `0.3072` and `0.3461`, its frequencies within `5e-7` of the first. It also counts the modes with
 `β < ½` at the bracketing spins (`scripts/knds_edge_check.py`): none at the lower spin for
 `m = 0 – 6`, and at the higher spin exactly one, at `m = 2`. The counts run to `|Re ω| = 1.25` for
-`m = 0 – 3` and to `3` for `m = 4 – 6`, where both sectors give the same number. **At this `Λ`, every sampled configuration that
+`m = 0 – 3` and to `3` for `m = 4 – 6`, where both sectors give the same number. The third method, evolved at the
+two bracketing spins of each edge and of the one in §4.5 for `m = 0 – 8`, agrees: what is left at late times has
+`β < ½` only at the higher spin, only at `m = 2`. **At this `Λ`, every sampled configuration that
 violates the criterion is both nearly extremally charged and slowly rotating.**
 
 ### 4.4 `Λ`-dependence
@@ -350,7 +380,8 @@ Two further checks do:
 
 - *Counts to `|Re ω| = 3`, 18 angular branches*, at the seven points of the table where every count is
   zero (spins `0.10, 0.20, 0.22, 0.24` at `0.995`; `0.10, 0.20, 0.30` at `0.999`): **zero in all 21 runs at
-  `m = 4, 5, 6`**. At `m = 8`, to `|Re ω| = 3.5`, five are zero and two (`a = 0.20, 0.30` at `0.999`) give no answer: `W` overflows.
+  `m = 4, 5, 6`**. At `m = 8`, to `|Re ω| = 3.5`, all seven are zero; for the two at `0.999`
+  where `W` used to overflow (`a = 0.20, 0.30`), in both sectors.
   With the floor lowered to `β = 0.75` at `a = 0.2`, `0.995`, the same runs count 15 modes at `m = 4` and
   11 at `m = 6`, and at `a = 0.3`, `0.999` with floor `1.3`, 3 at `m = 4`: they do see such modes.
   The runs at `0.999` were redone with the corrected settings of §3, and both sectors give the same numbers.
@@ -363,6 +394,30 @@ Two further checks do:
 |---|---|---|---|---|---|---|
 | β, `ℓ → ∞`, Q/Q_ext = 0.995 | 0.673 | 0.618 | 0.604 | 0.590 | – | – |
 | β, `ℓ → ∞`, Q/Q_ext = 0.999 | 1.668 | 1.487 | – | – | 1.205 | 1.009 |
+
+**Between those spins** (29 December 2026, `scripts/knds_spin_sweep.py`). The same count, 1% above the crossing, at
+29 spins `0.02` apart: `a = 0.02 – 0.24` at `0.995` and `0.02 – 0.34` at `0.999`, for `m = 0 – 8`, to `|Re ω| = 3`
+(`3.2, 3.6` at `m = 7, 8`), 18 angular branches. The floor is raised to `β = 0.55`. Modes move continuously with
+spin, so one that dips below `½` between two of these spins must cross the band `0.50 – 0.55` and be back above it
+within `0.02`, a change of `0.10` in `β`. At `0.995` the slowest mode of each `m` changes by at most `0.027` in one
+step. At `0.999` the margin is weaker: from `a = 0.3` the co-rotating modes fall by up to `0.13` in one
+step, though always downwards. All 261 counts gave an answer:
+
+- `m = 0, 1`: exactly one mode at every spin, the `2H` dipole.
+- `m = 2`: none, except one at `a = 0.22, 0.24` (`0.995`) and `0.34` (`0.999`): the co-rotating mode on its way down,
+  at `β = 0.527, 0.500, 0.526`.
+- `m = 3 – 8`: none.
+
+At seven of the spins (`0.10, 0.20, 0.24` and `0.10, 0.20, 0.30, 0.34`) the counts go on to `m = 9 – 12`, to `|Re ω| =
+0.4(m + 1)`, and are zero. The other sector repeats `a = 0.20` at `0.995` and `0.30` at `0.999` for `m = 0 – 8` with the
+same numbers. Two controls at `m = 12` with the floor at `β = 0.75` and `1.6` see 15 and 11 modes.
+
+**In time.** The third method (§2) was run at the same 29 spins, `m = 0 – 8`, from random data to `T = 1600`
+(`scripts/knds_ripples.py`). No signal fades slower than the slowest eigenvalue of its own equations by more than
+`1.6e-4` of `β`, and none of those eigenvalues lies below `½`: the lowest is the `2H` dipole at `m = 0, 1` and, at spin
+`0.24`, `0.995`, the `m = 2` mode at `β = 0.5004`. It has its own limit: at `0.999` some slower modes, all with
+`β > 0.75`, are excited so weakly that the signal has not reached them by then. There the eigenvalues show them and the
+signal does not.
 
 Followed along the crossing in spin (`scripts/knds_boundary_end.py`), the co-rotating `m = 2` mode
 falls through `β = ½` at **`a = 0.240`** for `Q/Q_ext = 0.995` and **`a = 0.349`** for `0.999`. The 2D
@@ -402,13 +457,12 @@ under the nearest threshold: the stronger the failure, the less rotation it take
 ## 5. What is not established
 
 - **A proof that nothing slower exists.** The counts of §4.4 are double-precision evaluations over a
-  finite strip and the 12 (or 18) angular branches of smallest separation constant. At `m = 0 – 3` they
-  stop at `|Re ω| = 1.25`; four of six runs at `m = 0, 2, 4`, 15% above the crossings, to `2.5` also
-  give zero, and two (`a = 0.1`, `m = 0, 2`) gave no answer.
-- **`m = 7`, `m > 8`, and high `ℓ` at low `m` at the thresholds**, and `m = 8` at `0.999` for `a = 0.20` and
-  `0.30`, rest on the
+  finite strip and the 12 (or 18) angular branches of smallest separation constant. 1% above the crossings
+  they reach `|Re ω| = 3` at every `m ≤ 8`.
+- **`m > 12`, and high `ℓ` at low `m`, at the thresholds** (`m > 8` at most spins) rest on the
   short-wavelength limit and the trend towards it, not on a count. Modes growing faster than `Im ω = 0.12` were not looked for.
-- **Between the sampled spins and charges.** The counts are at the spins tabulated, not a continuum.
+- **Between the sampled spins and charges.** Spin is sampled every `0.02` up to `0.24` and `0.34`, with a margin in
+  `β`, not as a continuum; charge at `0.995` and `0.999` only.
 - **`Λ` below `0.0002`.** Inferred from the `2H` scaling, not computed.
 - **`Q/Q_ext > 0.9995` with rotation.** Not a precision limit: the multi-domain grid does not clear
   it. At `Λ = 0.10`, `Q/Q_ext = 0.9999`, `a = 0`, two unrelated cuttings agree to `4e-7` on a
@@ -441,17 +495,24 @@ python scripts/knds_gravito_em_scan.py 0.10 0.9995 0,0.05,0.1,0.15,0.2,0.25,0.28
 python scripts/knds_ds_threshold_compare.py out/knds_threshold/merged.jsonl     # 4.4, crossings
 python scripts/knds_mode_count.py 0.2 0.995 0.002464 0 0.5,0.545   # 0 modes, then 1
 python scripts/knds_mode_count.py 0.2 0.995 0.002464 6 0.5 1 3.0 18             # the wide counts
+python scripts/knds_spin_sweep.py 0.999 0.1 2        # 4.4: one of the counts between those spins
 python scripts/knds_edge_check.py roots              # 4.3, 4.5: the edges by the second method
 python scripts/knds_edge_check.py counts 1 2 1       # and the counts beside them: edge 0-4, m, sector
 python scripts/knds_sector_agreement.py 0.34 0.9995 0.10 6 3.0 old              # §3: the false modes
 python scripts/knds_boundary_end.py 0.995            # where the crossing stops being the boundary
-python checks.py                                     # 16 checks, ~10 min
+python scripts/knds_published.py run                 # §2: every frequency tabulated in [10]
+python scripts/knds_published_rnds.py                # §2: the 21 of [4]
+python scripts/knds_ripples.py 0.995 0.2 cross 0 50 10 1600 1                   # §4.4: evolve one disturbance
+python checks.py                                     # 18 checks, ~10 min
 ```
 
 **Raw data.** `out/knds_threshold/` holds the threshold map (`merged.jsonl`), every count of the
 §4.4 table and its controls (`mode_count_final.jsonl`) and the wide counts (`mode_count_wide.jsonl`; for
 those at `0.999` use `out/knds_edges/counts.jsonl`, which holds the corrected runs and the counts beside
-every edge). `out/knds_edges/sector_drift.txt` has the accuracy of the counts not redone.
+every edge). `out/knds_edges/sector_drift.txt` has the accuracy of the counts not redone, and
+`out/knds_edges/spin_sweep.jsonl` every count between the spins. `out/knds_ripples/` holds the evolutions: use
+`long.jsonl`; `all.jsonl` has the eigenvalues (`operator`), but its readings of the signal (`beta`) are from before the
+filter of §3 and some are false.
 `out/knds_tables/` holds the solver output for the other tables: every spin and `m` of the gravito-EM
 rows of §4.1 – 4.3 and the spinning rows of §4.5 (`scans.log`; the seven points that pin the edges of
 §4.3 are `m = 2` only), both `Λ` tables of §4.4 (`split.jsonl`), §4.5 at `a = 0` (`ck_a0.log`), and the
@@ -469,6 +530,10 @@ the table had the right values. The edge at `0.995`, the order in §4.5 and the 
 **Recount, 28 – 29 December 2026.** Checking the edges with the second method exposed the fault in the mode
 counter described in §3. The wide counts at `0.999` were redone. No number in the tables changed; at
 `m = 8`, `a = 0.10`, a run that had given no answer now gives zero.
+
+**Added 29 December 2026.** The third method, the comparison with every frequency tabulated in [10] and in Table 1 of
+[4], and the counts between the spins. The mode counter lost angular branches at `0.999`, `a = 0.04`, and gave no answer for nine
+counts; it now keeps them, and those were redone. No earlier number changed.
 
 `checks.py` pins some of the results quoted here: the censorship ratio at `a = 0.3`
 (`β = 0.4079`), the pole artefact's signature, the dipole identity, and the

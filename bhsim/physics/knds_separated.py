@@ -23,7 +23,7 @@ from __future__ import annotations
 import numpy as np
 import sympy as sp
 from scipy.integrate import solve_ivp
-from scipy.special import rgamma
+from scipy.special import loggamma
 
 from .qnm import barycentric_diff_matrix, chebyshev_gauss_nodes
 
@@ -211,7 +211,7 @@ class KNdSSeparated:
         return rho, sg, rh, [np.moveaxis(c[..., :self.order + 1], -1, 0) for c in A]
 
     def _start(self, end, w, lam):
-        """The physical solution (regular in the horizon's own chart) at y = y1, and 1/Gamma."""
+        """The physical solution (regular in the horizon's own chart) at y = y1; the radius; log 1/Gamma."""
         rho, sg, rh, (A0, A1, A2) = self._ends[end]
         n = self.order
         E = A0[0][None] + w[:, None, None] * A2[0][None]            # lam enters at O(y) only
@@ -237,7 +237,7 @@ class KNdSSeparated:
             tot = tot + xk * y1 ** k
         self.tail = float(np.max(abs(xs[-1] * y1 ** n) / np.max(abs(tot), axis=1, keepdims=True)))
         d = -2 * mu                      # other minus chosen exponent; resonance at d = 1, 3, 5, ...
-        return tot * rgamma((1 - d) / 2)[:, None], rh + sg * y1 * y1
+        return tot, rh + sg * y1 * y1, -loggamma((1 - d) / 2)
 
     def _exponent(self, end, w, K):
         """+-(3/2 + 2 i vs K/Delta') in y; the sign is that of the physical solution.
@@ -254,9 +254,19 @@ class KNdSSeparated:
         The 1/Gamma factors cancel the poles of the series at w - m Omega = -i n kappa. Should
         a pole be absent there, the factor leaves a zero that is no mode, at a known place.
         """
+        v, lg = self._WL(w, lam, rtol)
+        return v * np.exp(lg)
+
+    def logW(self, w, lam, rtol=None):
+        """log W, imaginary part modulo 2 pi. The two 1/Gamma factors grow like exp(pi |Re w| / 2 kappa),
+        each past 1e200 at |Re w| = 3.5, Q/Q_ext = 0.999, where W itself overflows."""
+        v, lg = self._WL(w, lam, rtol)
+        return np.log(v) + lg
+
+    def _WL(self, w, lam, rtol):
         rtol = self.rtol if rtol is None else rtol
         w, lam = np.broadcast_arrays(np.atleast_1d(w).astype(complex), np.atleast_1d(lam).astype(complex))
-        (u, r1), (v, r2) = self._start(+1, w, lam), self._start(-1, w, lam)
+        (u, r1, l1), (v, r2, l2) = self._start(+1, w, lam), self._start(-1, w, lam)
         t = lambda r: np.log((r - self.rp) / (self.rc - r))
         # Leaving the end where its exponent is the singular one (r+ for vs = +1, rc for -1), the
         # physical solution is swamped by the other, so match next to that end. That does not
@@ -279,12 +289,17 @@ class KNdSSeparated:
                                   + (B0[i, 1] + lam * B1[i, 1] + w * B2[i, 1]) * z[1] for i in (0, 1)])).ravel()
         go = lambda z, r0: solve_ivp(rhs, (t(r0), tm), z.T.ravel(), method="DOP853", rtol=rtol, atol=1e-13).y[:, -1].reshape(2, n)
         p, q = go(u, r1), go(v, r2)
-        return p[0] * q[1] - p[1] * q[0]
+        return p[0] * q[1] - p[1] * q[0], l1 + l2
 
 
-def _W(P, w, lam, size=9000):
-    """P.W in chunks: a long contour in one ODE solve took 2.5 GB."""
-    return np.concatenate([P.W(w[k:k + size], lam[k:k + size]) for k in range(0, len(w), size)])
+def _logW(P, w, lam, size=9000):
+    """P.logW in chunks: a long contour in one ODE solve took 2.5 GB."""
+    return np.concatenate([P.logW(w[k:k + size], lam[k:k + size]) for k in range(0, len(w), size)])
+
+
+def _wrap(z):
+    """z with its imaginary part brought into (-pi, pi]."""
+    return z - 2j * np.pi * np.round(z.imag / (2 * np.pi))
 
 
 WIDE = dict(start=4.8, rtol=1e-12)      # settings for |Re w| > 1.25; vs = +1 and -1 then agree
@@ -297,16 +312,19 @@ def branches(P, P2, w):
     out = []
     pairs = (p for k in range(0, len(w), 500) for p in zip(P.lambdas(w[k:k + 500]), P2.lambdas(w[k:k + 500])))
     for x, y in pairs:
-        x = x[abs(x) < 70]     # 25 lost converged branches at large a w/nu_0 (25 Dec)
+        x = x[abs(x) < 400]    # 25, then 70, lost converged branches: they grow as |w|/nu_0 (25, 29 Dec)
         out.append(x[np.min(abs(x[:, None] - y[None]), axis=1) < 1e-6 * (1 + abs(x))])
     return out
 
 
 def follow(P, P2, w, start):
-    """Continue the set `start` along the path w; returns lam[len(w), nb] and the worst ambiguity."""
+    """Continue the set `start` along the path w; returns lam[len(w), nb] and the worst ambiguity.
+
+    The next value is predicted with the complex slope d lambda/dw, which also holds round a corner.
+    """
     B, lam, amb = branches(P, P2, w), [start], 0.0
-    for b in B[1:]:
-        pred = lam[-1] if len(lam) < 2 else 2 * lam[-1] - lam[-2]
+    for k, b in enumerate(B[1:], 1):
+        pred = lam[-1] if k < 2 else lam[-1] + (lam[-1] - lam[-2]) * (w[k] - w[k - 1]) / (w[k - 1] - w[k - 2])
         D = abs(b[:, None] - pred[None])
         i = np.argmin(D, axis=0)
         if len(set(i)) < len(i):
@@ -335,9 +353,9 @@ def sector_drift(a, Q, L, m, remax, kw=WIDE, js=(0, 5, 11, 17), n=9):
             lam.append(r[np.argmin(abs(r[:, None] - p[None]), axis=0)])
         s = slice(None, None, k // (n - 1))
         w, l = path[s], np.array(lam)[s]
-        V = [p.W(np.repeat(w, len(js)), l.ravel()).reshape(l.shape) for p in P]
-        r = V[0] / V[1]
-        d = np.max(abs(r / r[0] - 1), axis=1)
+        V = [p.logW(np.repeat(w, len(js)), l.ravel()).reshape(l.shape) for p in P]
+        r = V[0] - V[1]
+        d = np.max(abs(np.exp(r - r[0]) - 1), axis=1)
         d[~np.isfinite(d)] = np.inf
         worst = max(worst, (float(d.max()), float(w[np.argmax(d)].real)))
     return worst
@@ -365,21 +383,21 @@ def count(P, P2, bottom, remax, nb, top=0.12, maxpts=6000):
         todo = [k for k, w in enumerate(path) if w not in W]
         if todo:
             ww = np.repeat(path[todo], nb)
-            v = _W(P, ww, lam[todo].ravel()).reshape(-1, nb)
+            v = _logW(P, ww, lam[todo].ravel()).reshape(-1, nb)
             near = branches(P, P2, path[todo] + DW)
             l2 = np.array([b[np.argmin(abs(b[:, None] - lam[k][None]), axis=0)] for b, k in zip(near, todo)])
-            rate = np.log(_W(P, ww + DW, l2.ravel()).reshape(-1, nb) / v) / DW
+            rate = _wrap(_logW(P, ww + DW, l2.ravel()).reshape(-1, nb) - v) / DW
             for k, x, g in zip(todo, v, rate):
                 W[path[k]] = (lam[k], x, g)
         # a branch may have been re-ordered between passes: match values by lambda
         order = [np.argmin(abs(W[w][0][:, None] - l[None]), axis=0) for w, l in zip(path, lam)]
         val = np.array([W[w][1][i] for w, i in zip(path, order)])
         g = np.array([W[w][2][i] for w, i in zip(path, order)])
-        if not (np.isfinite(val).all() and np.isfinite(g).all()):     # overflow at high Re w; a NaN would pass every test below
-            return dict(count=None, why="W overflows")
+        if not (np.isfinite(val).all() and np.isfinite(g).all()):     # a NaN would pass every test below
+            return dict(count=None, why="W not finite")
         dw = np.diff(path)[:, None]
         pred = (dw * (g[1:] + g[:-1]) / 2).imag
-        step = np.angle(val[1:] / val[:-1])
+        step = np.diff(val, axis=0).imag
         step = step + 2 * np.pi * np.round((pred - step) / (2 * np.pi))
         bad = np.where(np.max((abs(pred - step) > 0.5) | (abs(dw * np.diff(g, axis=0)) > 1.5), axis=1))[0]
         if len(bad) == 0:
