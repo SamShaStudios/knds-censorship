@@ -28,3 +28,4 @@ jobs:
       - run: python scripts/knds_ds_threshold_compare.py out/knds_threshold/merged.jsonl
       - run: python scripts/knds_eikonal.py
       - run: python scripts/knds_mode_count.py 0.2 0.995 0.002464 0 0.5,0.545
+      - run: python scripts/knds_edge_check.py roots

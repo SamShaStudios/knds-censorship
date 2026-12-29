@@ -159,7 +159,12 @@ def count_one():
     return _count(0.545), 1, 1e-6
 
 
-CHECKS = [no_lambda, field_equations, rotation_edge, count_zero, count_one, scalar_row, c2_edge, split_grid, no_spin,
+def sectors():
+    """3: far from Re w = 0 the two spin sectors of the second method agree (40 false modes when they did not)"""
+    return sep.sector_drift(0.34, 0.9995 * q_ext(0.34, 0.10), 0.10, 6, 3.0, js=(0, 17), n=7)[0], 0, 1e-4
+
+
+CHECKS = [no_lambda, field_equations, rotation_edge, sectors, count_zero, count_one, scalar_row, c2_edge, split_grid, no_spin,
           pole_artefact, dipole, published_mode, de_sitter_mode, short_waves, separation]
 
 

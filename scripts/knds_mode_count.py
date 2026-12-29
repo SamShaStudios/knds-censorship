@@ -10,7 +10,8 @@ Every step must match the local rate d log W/dw measured at both its ends, to 0.
 only that a step LOOK small is not enough: the horizon phases turn at ~ ln(w/kappa_c)/kappa_c,
 hundreds of radians per unit w at small Lambda, and a near-full turn passes for none. That gave
 12 and 24 "modes", the same number on each of 12 branches, at Q/Q_ext = 0.999 (25 Dec 2026). m < 0 is the mirror
-image w -> -conj(w). A count of zero means no mode, not "none found".
+image w -> -conj(w). REMAX > 1.25 uses the WIDE settings, and its count should be repeated with
+VS = -1: the two sectors hold the same modes. A count of zero means no mode, not "none found".
 """
 import json
 import sys
@@ -18,7 +19,7 @@ import time
 
 sys.path.insert(0, ".")
 from bhsim.physics.kerr_de_sitter import KerrDeSitter
-from bhsim.physics.knds_separated import KNdSSeparated, count
+from bhsim.physics.knds_separated import WIDE, KNdSSeparated, count
 
 def q_ext(a, L):                    # as in knds_ds_threshold.py, which imports a Linux-only module
     lo, hi = 0.0, 1.2
@@ -36,7 +37,8 @@ if __name__ == "__main__":
     nb = int(sys.argv[8]) if len(sys.argv) > 8 else 12
     maxpts = int(sys.argv[9]) if len(sys.argv) > 9 else 6000
     Q = f * q_ext(a, L)
-    P, P2 = KNdSSeparated(a, Q, L, m, vs, n_th=36), KNdSSeparated(a, Q, L, m, vs, n_th=44)
+    kw = WIDE if remax > 1.25 else {}
+    P, P2 = KNdSSeparated(a, Q, L, m, vs, n_th=36, **kw), KNdSSeparated(a, Q, L, m, vs, n_th=44, **kw)
     for b in map(float, sys.argv[5].split(",")):
         t = time.time()
         d = count(P, P2, b, remax, nb, maxpts=maxpts)

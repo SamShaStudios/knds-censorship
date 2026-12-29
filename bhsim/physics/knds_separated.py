@@ -87,7 +87,13 @@ def _fns():
 class KNdSSeparated:
     """M = 1. `vs` = varsigma, the spin sector; both hold the same modes, +1 is better conditioned."""
 
-    def __init__(self, a, Q, L, m, vs=1, n_th=40, order=60):
+    def __init__(self, a, Q, L, m, vs=1, n_th=40, order=60, start=2.4, rtol=1e-9):
+        """`start`: the horizon series are summed at 1/start of their safe radius. 2.4 with rtol =
+        1e-9 is right near the real axis for |Re w| up to about 1.25. For wide contours use WIDE:
+        summed at 2.4, the series lose about a digit per 0.3 in Re w to cancellation, on the side
+        Re w < 0 for m > 0, and W(vs = +1) then has zeros that are no modes (40 of them at
+        Lambda = 0.1, Q/Q_ext = 0.9995, a = 0.34, m = 6, |Re w| < 3; found 28 Dec 2026)."""
+        self.start, self.rtol = start, rtol
         self.a, self.Q, self.L, self.m, self.vs, self.match = a, Q, L, m, vs, None
         self.al = L * a * a / 3
         self.hz = np.roots([-L / 3, 0, 1 - L * a * a / 3, -2.0, a * a + Q * Q])
@@ -218,7 +224,7 @@ class KNdSSeparated:
         N0 = E - mu[:, None, None] * I
         x0 = np.stack([-N0[:, 0, 1], N0[:, 0, 0]], 1)               # null vector
         x0 = x0 / np.where(abs(x0[:, :1]) > 0, x0[:, :1], 1)
-        xs, y1 = [x0], rho / 2.4
+        xs, y1 = [x0], rho / self.start
         Ak = [A(k) for k in range(n + 1)]
         tot = x0.copy()
         for k in range(1, n + 1):
@@ -242,12 +248,13 @@ class KNdSSeparated:
         dD = self.dDelta(self.rp if end > 0 else self.rc)
         return (-self.vs if end > 0 else self.vs) * (1.5 + 0j) + 2j * K / dD * (1 if end > 0 else -1)
 
-    def W(self, w, lam, rtol=1e-9):
+    def W(self, w, lam, rtol=None):
         """Analytic in w; zero exactly at a mode.
 
         The 1/Gamma factors cancel the poles of the series at w - m Omega = -i n kappa. Should
         a pole be absent there, the factor leaves a zero that is no mode, at a known place.
         """
+        rtol = self.rtol if rtol is None else rtol
         w, lam = np.broadcast_arrays(np.atleast_1d(w).astype(complex), np.atleast_1d(lam).astype(complex))
         (u, r1), (v, r2) = self._start(+1, w, lam), self._start(-1, w, lam)
         t = lambda r: np.log((r - self.rp) / (self.rc - r))
@@ -280,6 +287,8 @@ def _W(P, w, lam, size=9000):
     return np.concatenate([P.W(w[k:k + size], lam[k:k + size]) for k in range(0, len(w), size)])
 
 
+WIDE = dict(start=4.8, rtol=1e-12)      # settings for |Re w| > 1.25; vs = +1 and -1 then agree
+
 DW = 1e-6           # step of the measured d log W / dw
 
 
@@ -306,6 +315,32 @@ def follow(P, P2, w, start):
         amb = max(amb, float(np.max(two[0] / two[1])))
         lam.append(b[i])
     return np.array(lam), amb
+
+
+def sector_drift(a, Q, L, m, remax, kw=WIDE, js=(0, 5, 11, 17), n=9):
+    """How far W(+1)/W(-1) strays from constant along Im w = -kappa_-/2, |Re w| < remax; and at which Re w.
+
+    The error of the worse sector, on the branches js in order of |lambda| at Re w = 0.
+    See scripts/knds_sector_agreement.py.
+    """
+    P = [KNdSSeparated(a, Q, L, m, vs, n_th=44, **kw) for vs in (1, -1)]
+    y, worst = -0.5j * P[0].kappa_m, (0.0, 0.0)
+    for side in (-1, 1):
+        k = max(8, int(remax / 0.005) // (n - 1)) * (n - 1)
+        path = np.linspace(0, side * remax, k + 1) + y
+        rows = P[0].lambdas(path)
+        lam = [rows[0][np.argsort(abs(rows[0]))][list(js)]]
+        for r in rows[1:]:
+            p = lam[-1] if len(lam) < 2 else 2 * lam[-1] - lam[-2]
+            lam.append(r[np.argmin(abs(r[:, None] - p[None]), axis=0)])
+        s = slice(None, None, k // (n - 1))
+        w, l = path[s], np.array(lam)[s]
+        V = [p.W(np.repeat(w, len(js)), l.ravel()).reshape(l.shape) for p in P]
+        r = V[0] / V[1]
+        d = np.max(abs(r / r[0] - 1), axis=1)
+        d[~np.isfinite(d)] = np.inf
+        worst = max(worst, (float(d.max()), float(w[np.argmax(d)].real)))
+    return worst
 
 
 def count(P, P2, bottom, remax, nb, top=0.12, maxpts=6000):
